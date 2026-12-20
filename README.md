@@ -24,7 +24,7 @@ cp config/secrets.example.yaml config/secrets.yaml
 python Mini_swe_agent.py
 ```
 
-运行前，打开 `config/secrets.yaml`，把你的 API key 填在 `api_key` 后面的引号里。默认用的是 Anthropic 的模型，所以填 Anthropic 的 key。这个文件不会被提交到 git。
+运行前，打开 `config/secrets.yaml`，把你的 API key 填在 `api_key` 后面的引号里。默认用的是 Anthropic 的模型，所以填 Anthropic 的 key。
 
 启动后输入一个任务。结束时屏幕上显示结束的原因、问了 LLM 几次、花了多少钱，完整的记录存在 `trajectories/last_run.json`。
 
