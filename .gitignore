@@ -1,0 +1,13 @@
+# 里面有密钥，不提交
+config/secrets.yaml
+
+# 运行时产生的：LLM 干活的文件夹、运行记录
+workspace/
+trajectories/
+
+# Python 和系统自己产生的
+__pycache__/
+.DS_Store
+
+# 教程页面，先不上传
+*.html

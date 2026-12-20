@@ -1,0 +1,52 @@
+# 默认配置：run、agent 和 model 三段。
+# agent 和 model 这两段里的名字，就是那个部件的配置类里的名字。读出来之后，整段直接交给对应的部件。
+# 以 # 开头的是注释。冒号后面有一个空格。缩进表示“属于上面那一项”。
+
+# 这一段是启动脚本自己用的
+run:
+  workspace: workspace  # LLM 干活的文件夹，相对于项目文件夹
+
+agent:
+  agent_class: base  # 用哪个 Agent。base：基础版，不显示过程，执行命令前也不问你
+  step_limit: 20  # 最多问 LLM 多少次。0 表示不限
+  cost_limit: 0.5  # 最多花多少美元。0 表示不限
+  output_path: trajectories/last_run.json  # 轨迹文件存到哪，相对于项目文件夹
+
+  # 第 0 条消息：告诉 LLM 它是谁
+  system_template: You are a helpful assistant that can interact with a computer.
+
+  # 第 1 条消息：任务和规则。{{task}} 等会被换成真实的内容。
+  # 竖线 | 的意思是：下面缩进的这几行是一整段文字，换行原样保留
+  instance_template: |
+    Please solve this task: {{task}}
+
+    You can execute bash commands and edit files to complete the task.
+
+    ## Rules
+
+    - Your response SHOULD include a short explanation of what you are doing.
+    - Your response MUST include AT LEAST ONE bash tool call.
+    - Every command is executed in a new subshell. Directory or environment variable changes are not persistent.
+    - The working directory is {{cwd}}. Only work inside this directory.
+    - When the task is done, submit by running exactly this command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`
+      Do not combine it with any other command. After this command, you cannot continue working on this task.
+
+    <system_information>
+    {{system}} {{release}} {{machine}}
+    </system_information>
+
+model:
+  model_class: litellm  # 用哪个 Model
+  model_name: anthropic/claude-haiku-5-5  # 用哪个 LLM
+
+  # LLM 的回复格式不对时的提醒。{{error}} 会被换成具体错在哪
+  format_error_template: |
+    Tool call error:
+
+    <error>
+    {{error}}
+    </error>
+
+    Every response MUST include AT LEAST ONE bash tool call.
+    If you want to end the task, run exactly this command without any other command:
+    `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`
