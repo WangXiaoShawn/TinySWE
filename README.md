@@ -1,22 +1,22 @@
 # TinySWE
 
-一个最小的、可以运行的 coding agent。
+A minimal coding agent that runs.
 
-“最小”指的是从第一性原理出发，只留下不能再少的部分：只用一个 bash 工具，就能实现一个 coding agent。
+"Minimal" means starting from first principles and keeping only what cannot be removed: a single bash tool is enough to build a coding agent.
 
-本项目参考了 [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent)，是基于对它的理解和学习写成的。
+This project is modeled on [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) and was written from studying and understanding it.
 
-## 三个部分
+## Three parts
 
-| 部分 | 文件 | 管什么 |
+| Part | File | What it does |
 | --- | --- | --- |
-| LLM | `models/litellm_model.py` | 决策。把上下文发给 LLM，把回复转成要执行的命令 |
-| Environment | `environments/local.py` | 执行。在本机运行 bash 命令，交回输出 |
-| Agent | `agents/base.py` | 控制循环。维护上下文，一轮一轮地转，直到任务结束 |
+| LLM | `models/litellm_model.py` | Decides. Sends the context to the LLM and turns the reply into commands to run |
+| Environment | `environments/local.py` | Executes. Runs bash commands on your machine and returns the output |
+| Agent | `agents/base.py` | Runs the loop. Keeps the context and goes round after round until the task is done |
 
-## 运行
+## Run
 
-需要 Python 3.10 或更高。
+Requires Python 3.10 or later.
 
 ```bash
 pip install litellm jinja2 pydantic pyyaml
@@ -24,29 +24,19 @@ cp config/secrets.example.yaml config/secrets.yaml
 python Mini_swe_agent.py
 ```
 
-运行前，打开 `config/secrets.yaml`，把你的 API key 填在 `api_key` 后面的引号里。默认用的是 Anthropic 的模型，所以填 Anthropic 的 key。
+Before running, open `config/secrets.yaml` and put your API key between the quotes after `api_key`. The default model is an Anthropic model, so use an Anthropic key.
 
-启动后输入一个任务。结束时屏幕上显示结束的原因、问了 LLM 几次、花了多少钱，完整的记录存在 `trajectories/last_run.json`。
+Type a task at the `请输入任务：` prompt (console messages and code comments are in Chinese). When the run ends, the screen shows why it ended, how many times the LLM was called and what it cost. The full record is saved to `trajectories/last_run.json`.
 
-> **注意**：LLM 给的命令会直接在你的电脑上执行，执行前不会问你，过程也不显示。先用无害的小任务试。
+> **Warning**: Commands from the LLM run directly on your computer. The agent does not ask before running them and does not show them while it works. Try a harmless small task first.
 
-## 设置
+## Settings
 
-设置和提示词都在 `config/` 里，改它们不用动代码。
+Settings and prompts live in `config/`. Changing them needs no code changes.
 
-| 名字 | 文件 | 默认值 | 管什么 |
+| Name | File | Default | What it controls |
 | --- | --- | --- | --- |
-| `model.model_name` | `default.yaml` | `anthropic/claude-haiku-5-5` | 用哪个 LLM，名字按 litellm 的写法 |
-| `agent.step_limit` | `default.yaml` | `20` | 最多问 LLM 多少次。0 表示不限 |
-| `agent.cost_limit` | `default.yaml` | `0.5` | 最多花多少美元。0 表示不限 |
-| `environment.timeout` | `local.yaml` | `30` | 一条命令最多运行多少秒 |
-
-## 扩展
-
-三个部分各有一份约定，写在 `protocol/` 里，规定这一部分必须有哪些函数。想扩展哪一部分，就只改哪一部分，另外两个不用动：
-
-- 换一个 LLM：照 `protocol/model.py` 写一个新的类，换掉 `LitellmModel`。只是换模型的话，改 `model_name` 就行。
-- 换运行环境，比如 Docker：照 `protocol/environment.py` 写一个新的类，换掉 `LocalEnvironment`。
-- 增加记忆，或者改循环：在 `BaseAgent` 上面写一个新的类。
-
-新的类写好后，登记到对应文件夹的 `__init__.py` 里，再在配置里把名字换成它。
+| `model.model_name` | `default.yaml` | `anthropic/claude-haiku-5-5` | Which LLM to use, named the way litellm names models |
+| `agent.step_limit` | `default.yaml` | `20` | Maximum number of LLM calls. 0 means no limit |
+| `agent.cost_limit` | `default.yaml` | `0.5` | Maximum spend in US dollars. 0 means no limit |
+| `environment.timeout` | `local.yaml` | `30` | Maximum number of seconds one command may run |
