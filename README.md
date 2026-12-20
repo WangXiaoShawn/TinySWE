@@ -4,6 +4,8 @@
 
 “最小”指的是从第一性原理出发，只留下不能再少的部分：只用一个 bash 工具，就能实现一个 coding agent。
 
+本项目参考了 [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent)，是基于对它的理解和学习写成的。
+
 ## 三个部分
 
 | 部分 | 文件 | 管什么 |
